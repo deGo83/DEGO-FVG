@@ -104,6 +104,21 @@ function extraStats(){
   for(const k of keys){const s=C.stats(closed.filter(t=>fn(t)===k)),r=document.createElement('tr');
    for(const v of [k+(s.count<30?' ⚠':''),s.count,s.w,s.l,s.b,s.wr===null?'—':fmt(s.wr*100)+'%',s.rCount?fmt(s.rTotal):'—',s.rCount?fmt(s.rAvg):'—'])r.append(el('td',v));tb.append(r)}
   const w=el('div','','tablewrap');w.append(tb);card.append(w)}
+ /* strumento × sessione */
+ const sOf=t=>SESS.some(([v])=>v===t.session)?t.session:sessionFor(t.entryTime||t.time);
+ const cnt=k=>closed.filter(t=>normSym(t.symbol)===k).length;
+ const inst=[...new Set(closed.map(t=>normSym(t.symbol)).filter(Boolean))].sort((a,b)=>cnt(b)-cnt(a));
+ const derived=closed.filter(t=>!SESS.some(([v])=>v===t.session)&&sOf(t)).length;
+ card.append(el('h2','Strumento × sessione'));
+ const tb2=document.createElement('table'),hd2=document.createElement('tr');
+ for(const h of ['Strumento','Asia','Londra','NY'])hd2.append(el('th',h));tb2.append(hd2);
+ for(const k of inst){const r=document.createElement('tr');r.append(el('td',k));
+  for(const [sv] of SESS){const g=closed.filter(t=>normSym(t.symbol)===k&&sOf(t)===sv),s=C.stats(g);
+   const td=el('td',!g.length?'—':g.length+' · '+(s.wr===null?'—':Math.round(s.wr*100)+'%')+' · '+(s.rCount?fmt(s.rTotal)+'R':'R —')+(g.length<10?' ⚠':''));
+   if(g.length>=10&&s.rCount)td.style.color=s.rTotal>0?'#86dfbb':s.rTotal<0?'#ffb4a9':'';
+   r.append(td)}tb2.append(r)}
+ const w2=el('div','','tablewrap');w2.append(tb2);card.append(w2);
+ card.append(el('p','Ogni cella: trade · win rate · R netti. ⚠ = meno di 10 trade, dato poco affidabile. Verde/rosso solo con almeno 10 trade. Per '+derived+' trade la sessione è dedotta dall’orario (Asia fino alle 9:00, Londra fino alle 14:30, NY dopo; ora italiana).','note'));
  card.append(el('p','⚠ = meno di 30 trade: il risultato può essere casuale. R tot e R medio usano solo gli R netti verificati.','note'))}
 const origStats=drawStats;drawStats=function(){origStats();try{extraStats()}catch(e){console.error(e)}};
 for(const id of ['statsSource','statsSymbol','statsFrom','statsTo'])$('#'+id).onchange=drawStats;
