@@ -1,0 +1,1 @@
+window.FVG_HISTORY=[];
