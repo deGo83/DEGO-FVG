@@ -1,4 +1,4 @@
-const V='diario-fvg-v3';
+const V='diario-fvg-v4';
 const FILES=["./", "./index.html", "./app.js", "./core.js", "./history.js", "./be-core.js", "./be-ui.js", "./mt5-core.js", "./mt5-ui.js", "./upgrade.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

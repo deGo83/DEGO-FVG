@@ -130,5 +130,21 @@ const bar=document.createElement('div');bar.className='upbar';
 (()=>{let last=0;try{last=+localStorage.getItem(BK)||0}catch{}
  const days=last?Math.floor((Date.now()-last)/864e5):null;
  if(db.length&&(days===null||days>=7)){bar.append(el('strong',days===null?'Nessun backup fatto su questo dispositivo.':'Ultimo backup: '+days+' giorni fa.'),el('p','Salva una copia dei tuoi dati.','note'),button('Fai il backup ora',()=>$('#backup').click(),''));$('#diary').prepend(bar)}})();
+/* 11 · pallino verifica TP3 / senza BE nel Diario */
+css.textContent+='.setup{position:relative}.vdot{position:absolute;right:14px;bottom:14px;width:14px;height:14px;border-radius:50%}.vdot.ok{background:#35c47a}.vdot.part{background:#f0c24a}.vdot.todo{background:#e5554f}.vlegend{font-size:13px;color:#9fb1c3;margin:6px 2px}';
+const reviewDot=t=>{
+ if(t.status!=='closed'||!['win','loss','be'].includes(t.outcome))return null;
+ const trivial=t.outcome==='loss'&&t.reached1==='no'; /* stop iniziale prima di 1R: senza BE sarebbe uguale */
+ const valid=[2,3].filter(x=>trivial||BECore.evaluate(t,x).state==='valid').length;
+ const touched=['noBE2','noBE3','returnAfter1Before2','returnAfter1Before3'].some(k=>t[k]);
+ return valid===2?['ok','completa']:(valid===1||touched)?['part','parziale']:['todo','da compilare']};
+const decorate=()=>{
+ const m=new Map(db.map(t=>[t.tag,t]));
+ for(const c of $('#list').children){const tag=c.querySelector&&c.querySelector('.tagtitle')?.textContent,t=m.get(tag),d=t&&reviewDot(t);
+  if(!d)continue;const dot=el('span','','vdot '+d[0]);dot.title='Verifica TP3 e gestione senza BE: '+d[1];dot.setAttribute('aria-label',dot.title);c.append(dot)}
+ if(!$('#vlegend')){const l=el('p','','vlegend');l.id='vlegend';
+  l.innerHTML='Verifica TP3 / senza BE: <span style="color:#35c47a">●</span> completa <span style="color:#f0c24a">●</span> parziale <span style="color:#e5554f">●</span> da compilare';$('#filters').after(l)}};
+const oHome=drawHome;drawHome=function(){oHome();try{decorate()}catch(e){console.error(e)}};
+$('#search').oninput=drawHome;drawHome();
 window.FVGUp={normSym,sessionFor,MARKETS};
 })();
